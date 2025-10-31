@@ -1,0 +1,35 @@
+spring:
+  # Configuração da fonte de dados (DataSource)
+  datasource:
+    # MUDANÇA CRÍTICA: Trocando 'localhost' por '127.0.0.1' para evitar problemas de resolução de rede.
+    url: jdbc:mysql://127.0.0.1:3307/digital_twin_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&autoReconnect=true&failOverReadOnly=false&maxReconnects=10
+    username: root
+    password: root
+    driverClassName: com.mysql.cj.jdbc.Driver
+
+    # Configurações do Hikari para aumentar o timeout e resiliência
+    hikari:
+      connection-timeout: 10000 # 10 segundos
+      initialization-fail-timeout: 10000 # 10 segundos
+      maximum-pool-size: 10
+      minimum-idle: 5
+      pool-name: Octhor-Twin-Pool
+
+  # Configuração do JPA/Hibernate para o MySQL
+  jpa:
+    database-platform: org.hibernate.dialect.MySQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Configurações do Servidor
+  server:
+    port: 8080
+
+# Configurações do JSON Web Token (JWT)
+jwt:
+  secret: MEU_SEGREDO_SUPER_SEGURO_PARA_SPRINT_4_OCTHOR_DIGITAL_TWIN_2025
+  expiration: 3600000

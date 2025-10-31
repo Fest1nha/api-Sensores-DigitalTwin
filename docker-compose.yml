@@ -1,0 +1,44 @@
+version: "3.8"
+
+services:
+  # 1. Serviço do Banco de Dados MySQL
+  mysql:
+    image: mysql:8.0
+    container_name: digitaltwin-mysql
+    restart: always
+    environment:
+      # Credenciais do DB - use as mesmas no application.yml
+      MYSQL_DATABASE: digital_twin_db
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_USER: spring_user
+      MYSQL_PASSWORD: spring_password
+    ports:
+      - "3306:3307"
+    volumes:
+      # Persistência dos dados do MySQL no seu disco local
+      - mysql-data:/var/lib/mysql
+    networks:
+      - backend-network
+
+  # 2. Serviço da Aplicação Spring Boot
+  backend:
+    build: . # Assume que o Dockerfile está na raiz do projeto Spring Boot
+    container_name: digitaltwin-backend
+    ports:
+      - "8080:8080"
+    environment:
+      # Garante que o Spring Boot espere o MySQL subir antes de tentar conectar
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/digital_twin_db?useSSL=false&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: spring_user
+      SPRING_DATASOURCE_PASSWORD: spring_password
+    depends_on:
+      - mysql
+    networks:
+      - backend-network
+
+volumes:
+  mysql-data:
+
+networks:
+  backend-network:
+    driver: bridge
